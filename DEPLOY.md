@@ -1,36 +1,21 @@
 # نشر موقع مكان للبرمجيات
 
-موقع ثابت (HTML فقط) على نفس VPS مكان `76.13.144.220` — بلا كلفة إضافية.
-النطاق: `soft.makanstudios.net`
+موقع ثابت (HTML فقط) على **Cloudflare Pages** — مجاني.
+- الحساب: `info@makanstudios.net` · المشروع: `makan-software`
+- عنوان Cloudflare: https://makan-software.pages.dev
+- النطاق: `soft.makanstudios.net` (سجل `CNAME` باسم `soft` في Hostinger يشير إلى `makan-software.pages.dev`)
 
-## 1) DNS — في لوحة Hostinger (makanstudios.net → DNS)
-سجل جديد: `A` · الاسم `soft` · القيمة `76.13.144.220` · TTL افتراضي
+## النشر
+تلقائي: كل `git push` على `main` ينزل خلال دقيقة تقريباً.
+أمر البناء: `rm -f DEPLOY.md .gitignore` · مجلد النشر: `/`
 
-## 2) على السيرفر (مرة وحدة)
-```bash
-git clone https://github.com/moringaiq2017-oss/makan-software.git /var/www/makan-software
-cat > /etc/nginx/sites-available/makan-software <<'NG'
-server {
-    listen 80;
-    server_name soft.makanstudios.net;
-    root /var/www/makan-software;
-    index index.html;
-    location ~ /\.(git|md) { deny all; }
-    location ~* \.(webp|png|jpg|css|js)$ { expires 30d; }
-}
-NG
-ln -s /etc/nginx/sites-available/makan-software /etc/nginx/sites-enabled/
-nginx -t && systemctl reload nginx
-certbot --nginx -d soft.makanstudios.net
-```
+- `_headers`: مدة حفظ الصور بالمتصفح
+- `404.html`: صفحة «غير موجودة»
+- ملفات `google*.html`: تحقق Google Search Console، لا تُحذف
 
-## 3) النشر التلقائي
-كرون على السيرفر يسحب من GitHub كل دقيقة — أي `git push` على `main` ينزل خلال دقيقة.
-(المستودع عام، فالسحب بلا مفاتيح.)
-```bash
-(crontab -l 2>/dev/null | grep -v makan-software; echo '* * * * * git -C /var/www/makan-software pull -q --ff-only >/dev/null 2>&1') | crontab -
-```
-للتحقق: `crontab -l | grep makan-software`
+## الرجوع للسيرفر القديم
+النسخة القديمة باقية على VPS مكان `76.13.144.220` (‏`/var/www/makan-software`، وتسحب من GitHub كل دقيقة).
+للرجوع: احذف سجل `soft` من نوع `CNAME` في Hostinger، وأضف سجل `A` باسم `soft` وقيمة `76.13.144.220`.
 
 ## تعديل رقم الواتساب والإيميل
 أعلى `<script>` في `index.html`: الثابتان `WHATSAPP` و `EMAIL`.
